@@ -7,7 +7,7 @@ Two sources (chosen in the settings, section "Photo dates"):
 
 Folder names: year = 4 digits 1900-2099, month = 1-12 or a Czech/English name, day = 1-31.
 The order of month and day is learned from the folders where it is clear (a number above 12
-must be a day). Ranges like 2019_08_15-16 or 2019_08_15-09_01 are understood. Subfolders take
+must be a day). Ranges like 2019_08_15-16, 2019_08_15-09_01 or 2026_12_28-01_01 (ends next year) are understood. Subfolders take
 the date of the nearest parent folder with a date. Python standard library only.
 """
 import datetime
@@ -98,6 +98,8 @@ def _result(y, m=None, d=None, end=None):
         d = None
     if m is not None and not 1 <= m <= 12:
         m, d, start = None, None, None
+    if start and end and end.year == start.year and end.month < start.month:
+        end = _date(end.year + 1, end.month, end.day)   # 2026_12_28-01_01: the trip ends next year
     if not (start and end and start < end <= start + datetime.timedelta(days=400)):
         end = None
     return {"y": y, "m": m, "d": d, "end": end}
