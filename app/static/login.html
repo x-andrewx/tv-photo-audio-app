@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV Photos &amp; Audio App</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="settings-page login-page">
+<div class="wrap login">
+  <h1 data-i18n="loginTitle"></h1>
+  <div id="loggedIn" hidden>
+    <p class="ok" id="who"></p>
+    <div class="row"><button class="big" id="logoutBtn" data-i18n="logout"></button></div>
+  </div>
+  <form id="form" hidden>
+    <p class="muted" data-i18n="loginHint"></p>
+    <div class="row"><input type="text" id="user" autocomplete="username" data-i18n-ph="user"></div>
+    <div class="row"><input type="password" id="pass" autocomplete="current-password" data-i18n-ph="password"></div>
+    <div class="row"><button class="big" type="submit" id="loginBtn" data-i18n="loginBtn"></button></div>
+    <p class="err" id="err"></p>
+  </form>
+  <p><a href="./" class="link" data-i18n="backHome"></a></p>
+</div>
+<script src="i18n.js"></script>
+<script src="login.js"></script>
+</body>
+</html>

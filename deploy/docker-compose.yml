@@ -1,0 +1,27 @@
+# TV Photos & Audio App - any Docker host (NAS, mini PC, Raspberry Pi without Spotify...).
+# Put this file next to the "app" folder of this repository and run:  docker compose up -d
+# Then open http://<server-IP>:8090 in the TV / PC browser.
+services:
+  tv-photo-audio-app:
+    image: python:3.12-slim
+    container_name: tv-photo-audio-app
+    restart: unless-stopped
+    # Host network is needed only for the Spotify receiver (phones find it via mDNS).
+    # Without Spotify you can use instead:   ports: ["8090:8090"]   and SPOTIFY=0
+    network_mode: host
+    environment:
+      - PHOTO_ROOT=/shares
+      - DATA_DIR=/data
+      - PORT=8090
+      # the photo folder mounted below as /shares/Photos
+      - PUBLIC_SHARES=Photos
+      - PHOTO_DIR=Photos
+      - DEFAULT_LANG=en
+      # the Spotify receiver works on x86-64 only; set 0 on ARM (e.g. Raspberry Pi)
+      - SPOTIFY=1
+    volumes:
+      - ./app:/app:ro
+      - ./data:/data
+      # your photos, read-only - change the left side to your photo folder
+      - /path/to/your/photos:/shares/Photos:ro
+    command: sh -c "pip install --no-cache-dir --quiet --root-user-action=ignore --retries 2 --timeout 15 pillow || echo 'Pillow not installed, photos are sent full size'; python -u /app/server.py"

@@ -1,0 +1,34 @@
+# TV Photos & Audio App - QNAP Container Station > Applications > Create (or Recreate).
+# Expects the app files in the shared folder Container/tv-photo-audio-app/app and an empty
+# folder Container/tv-photo-audio-app/data (create both BEFORE the first start).
+# One container runs everything: the web page on port 8090 and the Spotify receiver (stream on
+# port 8092). It uses the NAS network ("host") so phones find the Spotify speaker.
+# The first start installs Pillow, ffmpeg and the Spotify receiver (a few minutes).
+services:
+  tv-photo-audio-app:
+    image: python:3.12-slim
+    container_name: tv-photo-audio-app
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      - PHOTO_ROOT=/shares
+      - DATA_DIR=/data
+      - PORT=8090
+      # shared folders everyone sees without logging in (comma separated)
+      - PUBLIC_SHARES=Multimedia
+      # starting photo folder, relative to the shared folders (can be changed in the app)
+      - PHOTO_DIR=Multimedia/photo
+      # cs or en
+      - DEFAULT_LANG=en
+      # NAS web address for the optional NAS login. Empty = found automatically.
+      - NAS_URL=
+      # 0 = no Spotify receiver
+      - SPOTIFY=1
+    volumes:
+      - /share/Container/tv-photo-audio-app/app:/app:ro
+      - /share/Container/tv-photo-audio-app/data:/data
+      # all shared folders of the first data volume, read-only. Who may see which folder is
+      # checked by the app: guests see PUBLIC_SHARES, logged-in users what the NAS allows them.
+      - /share/CACHEDEV1_DATA:/shares:ro
+    # Pillow (photo shrinking) is optional: the app starts even if the download fails
+    command: sh -c "pip install --no-cache-dir --quiet --root-user-action=ignore --retries 2 --timeout 15 pillow || echo 'Pillow not installed, photos are sent full size'; python -u /app/server.py"

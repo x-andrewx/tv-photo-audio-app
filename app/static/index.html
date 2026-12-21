@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV Photos &amp; Audio App</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="menu">
+  <div class="top">
+    <h1 data-i18n="appTitle">TV Photos &amp; Audio App</h1>
+    <button class="nav corner" id="settingsBtn">⚙️ <span data-i18n="tileSettings"></span></button>
+  </div>
+  <p class="sub" id="photoInfo"></p>
+  <button class="nav quick" id="quick"><span class="big">▶ <span data-i18n="quickStart"></span></span>
+    <small id="quickSub"></small></button>
+  <div class="pick"><div class="label" data-i18n="photosLabel"></div><div class="chips" id="photoChips"></div></div>
+  <div class="pick"><div class="label" data-i18n="musicLabel"></div><div class="chips" id="musicChips"></div></div>
+  <button class="nav play" id="play">▶ <span data-i18n="play"></span> <small id="playSub"></small></button>
+</section>
+
+<section id="show" hidden>
+  <div class="layer" id="layerA"></div>
+  <div class="layer" id="layerB"></div>
+  <div id="caption"></div>
+  <div id="info" hidden></div>
+  <div id="bar" hidden></div>
+  <div id="toast" hidden></div>
+  <div id="now" hidden></div>
+</section>
+
+<audio id="audio" preload="none"></audio>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

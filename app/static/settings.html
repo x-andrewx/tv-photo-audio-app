@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV Photos &amp; Audio App</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="settings-page">
+<div class="wrap">
+  <h1 data-i18n="settingsTitle"></h1>
+  <p class="muted"><a href="./" class="link" data-i18n="back"></a></p>
+
+  <div class="cat" data-i18n="catApp"></div>
+  <h2 data-i18n="secLanguage"></h2>
+  <div class="card">
+    <div class="row">
+      <label><input type="radio" name="lang" value="cs"> Čeština</label>
+      <label><input type="radio" name="lang" value="en"> English</label>
+    </div>
+  </div>
+  <h2 data-i18n="secShowInfo"></h2>
+  <div class="card">
+    <div class="row"><label for="interval" data-i18n="interval"></label>
+      <input type="number" id="interval" min="3" max="600"></div>
+    <div class="muted" data-i18n="captionLabel"></div>
+    <div class="row"><label><input type="checkbox" id="capDate"> <span data-i18n="capDate"></span></label></div>
+    <div class="row"><label><input type="checkbox" id="capFolder"> <span data-i18n="capFolder"></span></label></div>
+    <div class="row" style="margin-top:16px"><label><input type="checkbox" id="blurBg"> <span data-i18n="blurBg"></span></label></div>
+    <div class="muted" style="margin-top:12px" data-i18n="qualityLabel"></div>
+    <div class="row"><label><input type="radio" name="quality" value="fhd"> <span data-i18n="qFhd"></span></label></div>
+    <div class="row"><label><input type="radio" name="quality" value="4k"> <span data-i18n="q4k"></span></label></div>
+    <div class="row"><label><input type="radio" name="quality" value="original"> <span data-i18n="qOrig"></span></label></div>
+    <p class="muted note" data-i18n="qOrigNote"></p>
+  </div>
+
+  <div class="cat" data-i18n="catPhoto"></div>
+  <h2 data-i18n="secAccount"></h2>
+  <div class="card">
+    <p class="muted" data-i18n="accountNote"></p>
+    <p id="accountState"></p>
+    <div class="row">
+      <a class="button" href="login.html" id="loginLink" data-i18n="loginNasBtn"></a>
+      <button class="ghost" id="logoutBtn" data-i18n="logout"></button>
+    </div>
+  </div>
+  <h2 data-i18n="secFolder"></h2>
+  <div class="card">
+    <div class="muted" data-i18n="chosenFolder"></div>
+    <div class="path" id="photoDir"></div>
+    <p class="muted" id="photoCount"></p>
+    <p class="err" id="notAllowed" hidden data-i18n="folderNotAllowed"></p>
+    <p class="muted" data-i18n="perUserNote"></p>
+    <div class="muted" style="margin-top:12px" data-i18n="browse"></div>
+    <div class="path" id="browsePath"></div>
+    <ul class="list" id="folders"></ul>
+    <div class="row pager" id="pager">
+      <button class="ghost" id="prevPage" data-i18n="prev"></button>
+      <span class="muted" id="pageInfo"></span>
+      <button class="ghost" id="nextPage" data-i18n="next"></button>
+    </div>
+    <div class="row">
+      <button class="ghost" id="upBtn" data-i18n="upLevel"></button>
+      <button id="pickBtn" data-i18n="useFolder"></button>
+    </div>
+  </div>
+  <h2 data-i18n="secPhotoSettings"></h2>
+  <div class="card">
+    <div class="row"><label><input type="checkbox" id="recursive"> <span data-i18n="recursive"></span></label></div>
+    <div class="row"><label for="rescan" data-i18n="rescan"></label>
+      <select id="rescan">
+        <option value="15" data-i18n="min15"></option>
+        <option value="60" data-i18n="h1"></option>
+        <option value="360" data-i18n="h6"></option>
+        <option value="1440" data-i18n="h24"></option>
+        <option value="10080" data-i18n="w1"></option>
+      </select></div>
+    <p class="muted" data-i18n="onlyJpg"></p>
+  </div>
+  <h2 data-i18n="secDates"></h2>
+  <div class="card">
+    <p class="muted" data-i18n="secDatesNote"></p>
+    <div class="muted" data-i18n="dateSource"></div>
+    <div class="row"><label><input type="radio" name="dsrc" value="folders"> <span data-i18n="dsFolders"></span></label></div>
+    <div class="row"><label><input type="radio" name="dsrc" value="exif"> <span data-i18n="dsExif"></span></label></div>
+    <p class="muted" id="exifState"></p>
+    <p class="muted" id="folderStats"></p>
+    <div id="folderEx"></div>
+  </div>
+
+  <div class="cat" data-i18n="catAudio"></div>
+  <h2 data-i18n="secRadios"></h2>
+  <div class="card">
+    <p class="muted" data-i18n="radiosNote"></p>
+    <ul class="list" id="radios"></ul>
+    <div class="row">
+      <input type="text" id="search" data-i18n-ph="searchPh">
+      <button id="searchBtn" data-i18n="search"></button>
+    </div>
+    <p class="muted" id="searchMsg"></p>
+    <ul class="list" id="results"></ul>
+    <details>
+      <summary class="muted" data-i18n="manualAdd"></summary>
+      <div class="row"><input type="text" id="manName" data-i18n-ph="namePh"></div>
+      <div class="row"><input type="url" id="manUrl" placeholder="https://…"><button id="manBtn" data-i18n="add"></button></div>
+    </details>
+  </div>
+  <h2 data-i18n="secSpotify"></h2>
+  <div class="card">
+    <div class="row"><label for="spotify" data-i18n="spotifyName"></label>
+      <input type="text" id="spotify"></div>
+    <p class="muted" data-i18n="spotifyNote"></p>
+    <p id="spotifyStatus" class="muted"></p>
+  </div>
+
+</div>
+
+<div id="saveBar">
+  <button class="big" id="saveBtn" data-i18n="save"></button>
+  <span id="saveMsg" class="muted"></span>
+</div>
+<script src="i18n.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>
