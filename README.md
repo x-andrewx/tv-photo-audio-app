@@ -119,6 +119,12 @@ Spotify – use it at your own risk, or turn it off with `SPOTIFY=0`.
 - Tested mainly on one NAS and one TV model. Older TV browsers support only ES2017 JavaScript, so the code
   avoids newer syntax.
 
+## Credits
+
+Idea, requirements and testing on real hardware by the author. The code and documentation were
+written with the help of [Claude](https://claude.ai), an AI assistant by Anthropic, and reviewed
+and tested by the author.
+
 ## License
 
 [MIT](LICENSE). Radio stations, Spotify and librespot belong to their respective owners.
@@ -132,3 +138,6 @@ zařízení s webovým prohlížečem – na chytré TV, počítači, notebooku 
 sledovat (náhodné fotky, tento den v minulosti, určitý rok) a co poslouchat (internetové rádio, nic, nebo
 Spotify z mobilu), stiskneš Přehrát a obrazovku zaplní tvoje fotky. Fotky nikdy neopustí domov – čtou se
 přímo z disku, jen pro čtení. Instalace a nastavení viz anglický návod výše; aplikace je česky i anglicky.
+
+Nápad, požadavky a testování na skutečném zařízení: autor. Kód a dokumentace vznikly s pomocí AI
+asistenta [Claude](https://claude.ai) od společnosti Anthropic; autor je zkontroloval a otestoval.
