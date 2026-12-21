@@ -476,11 +476,11 @@
   }
 
   audio.addEventListener("error", function () {
-    if (!mode) { return; }
+    if (!mode || paused) { return; }    // paused: the stream was closed on purpose
     if (mode.type === "radio") { toast(t("radioRetry")); }
     retryAudio();
   });
-  audio.addEventListener("ended", retryAudio);
+  audio.addEventListener("ended", function () { if (!paused) { retryAudio(); } });
 
   function switchRadio(step) {
     var ri = radioIndexes();
@@ -548,6 +548,9 @@
     clearTimeout(nowTimer);
     clearTimeout(audioRetry);
     audio.pause();
+    // close the stream, so the Spotify speaker knows nobody listens (resumeAll reopens it)
+    audio.removeAttribute("src");
+    audio.load();
   }
   function resumeAll() {
     if (!mode || !paused) { return; }

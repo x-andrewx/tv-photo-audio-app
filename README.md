@@ -25,15 +25,20 @@ photo filling the rest of the screen (the photo in the screenshots is invented, 
 - **Quick start**, or a launch picker: **Random** / **This day in the past** / **Year ◀ 2019 ▶** ×
   **radio** / **No music**.
 - **Photo dates** from folder names (`2019_08_15`, `2019_08_15-16`, `2019_08_15-09_01`, `2019/08/15`,
-  `15. srpna 2019`, `2019 August`…, the day/month order is learned from your folders) or from the
+  `15. srpna 2019`, `2019 August`, a trip over New Year `2026_12_28-01_01`…, the day/month order is learned
+  from your folders) or from the
   EXIF date stored in the photos. Subfolders inherit the date of their parent.
 - **Caption** with the photo date and/or folder name; **blurred background** behind photos that do not
   fill the screen (portrait photos look great).
-- **Photo quality:** Full HD, 4K or original. Big photos are shrunk on the server and cached.
+- **Photo quality:** Full HD, 4K or original. Big photos are shrunk on the server; only the last 200 are
+  cached (about 100 MB in Full HD, 300 MB in 4K – the same for 10,000 or 80,000 photos).
+- **New photos are found automatically** (every 15 minutes to once a week), or right away with
+  *Search for new photos now*; the settings show when the last and next search happen.
 - **Internet radio:** preset stations, search in the [radio-browser.info](https://www.radio-browser.info)
   database, or add any stream address. The order of the list is the order in the menu.
 - **Spotify Connect receiver (optional):** the server appears in the Spotify app as a speaker; the
-  music plays through the browser together with the photos.
+  music plays through the browser together with the photos. When nobody has listened for 5 minutes
+  (adjustable), the speaker disconnects, so forgotten music does not start unexpectedly the next time.
 - **Remote-control friendly:** works with the arrow keys and OK of a TV remote. On TVs whose browser
   uses a pointer, OK opens an info panel with a wide button bar.
 - **Pauses** when the TV switches to another app, and continues when you come back.
@@ -53,7 +58,7 @@ photo filling the rest of the screen (the photo in the screenshots is invented, 
 ```
 
 Everything runs in **one container**. Settings live in `data/settings.json`; shrunk photos in
-`data/cache` (max. 200 files).
+`data/cache` (the last 200 photos: about 100 MB in Full HD, 300 MB in 4K – independent of the library size).
 
 ## Installation
 
@@ -111,6 +116,11 @@ The receiver uses [librespot](https://github.com/librespot-org/librespot) (taken
 network through Avahi. It needs **Spotify Premium** and the container in the host network
 (`network_mode: host`) so phones can find it. librespot is **unofficial** software, not endorsed by
 Spotify – use it at your own risk, or turn it off with `SPOTIFY=0`.
+
+Spotify refuses to play some accounts through librespot even within a Premium Family plan (seen with a
+child's account: every track fails with `audio key error`). Such a family member can still choose the
+music: start playback on the speaker from an account that works and open a **Jam** – the others join it
+and add or skip songs from their phones.
 
 ## Security
 

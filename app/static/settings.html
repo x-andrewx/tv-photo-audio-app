@@ -21,17 +21,18 @@
   </div>
   <h2 data-i18n="secShowInfo"></h2>
   <div class="card">
+    <div class="row"><label><input type="checkbox" id="blurBg"> <span data-i18n="blurBg"></span></label></div>
     <div class="row"><label for="interval" data-i18n="interval"></label>
       <input type="number" id="interval" min="3" max="600"></div>
     <div class="muted" data-i18n="captionLabel"></div>
     <div class="row"><label><input type="checkbox" id="capDate"> <span data-i18n="capDate"></span></label></div>
     <div class="row"><label><input type="checkbox" id="capFolder"> <span data-i18n="capFolder"></span></label></div>
-    <div class="row" style="margin-top:16px"><label><input type="checkbox" id="blurBg"> <span data-i18n="blurBg"></span></label></div>
     <div class="muted" style="margin-top:12px" data-i18n="qualityLabel"></div>
     <div class="row"><label><input type="radio" name="quality" value="fhd"> <span data-i18n="qFhd"></span></label></div>
     <div class="row"><label><input type="radio" name="quality" value="4k"> <span data-i18n="q4k"></span></label></div>
     <div class="row"><label><input type="radio" name="quality" value="original"> <span data-i18n="qOrig"></span></label></div>
     <p class="muted note" data-i18n="qOrigNote"></p>
+    <p class="muted" style="margin-top:10px" data-i18n="qCacheNote"></p>
   </div>
 
   <div class="cat" data-i18n="catPhoto"></div>
@@ -75,6 +76,8 @@
         <option value="1440" data-i18n="h24"></option>
         <option value="10080" data-i18n="w1"></option>
       </select></div>
+    <div class="row"><span id="scanState" class="muted"></span>
+      <button id="scanBtn" class="ghost" data-i18n="scanNow"></button></div>
     <p class="muted" data-i18n="onlyJpg"></p>
   </div>
   <h2 data-i18n="secDates"></h2>
@@ -109,6 +112,14 @@
   <div class="card">
     <div class="row"><label for="spotify" data-i18n="spotifyName"></label>
       <input type="text" id="spotify"></div>
+    <div class="row"><label for="spotifyIdle" data-i18n="spotifyIdle"></label>
+      <select id="spotifyIdle">
+        <option value="5" data-i18n="idle5"></option>
+        <option value="15" data-i18n="idle15"></option>
+        <option value="60" data-i18n="idle60"></option>
+        <option value="0" data-i18n="idle0"></option>
+      </select></div>
+    <p class="muted" data-i18n="spotifyIdleNote"></p>
     <p class="muted" data-i18n="spotifyNote"></p>
     <p id="spotifyStatus" class="muted"></p>
   </div>

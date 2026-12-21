@@ -41,7 +41,15 @@ TICK_BYTES = int(BYTES_PER_SEC * TICK) // 4 * 4
 clients = []                                 # one queue of MP3 chunks per listening TV
 clients_lock = threading.Lock()
 pcm = queue.Queue(maxsize=10)                # ~0.5 s of music waiting; keeps pause responsive
-state = {"librespot": None, "name": None}
+state = {"librespot": None, "name": None,
+         "muted": False,          # a track without its decryption key: play silence, not noise
+         "key_errors": 0,         # such tracks in a row
+         "restart": False,        # reconnect to Spotify (new librespot) after repeated key errors
+         "restarted_at": 0.0,
+         "last_listener": time.time(),   # last moment a TV / PC page listened to the stream
+         "idle_stop": False}
+KEY_ERRORS_RESTART = 3           # this many tracks in a row without a key -> reconnect
+RESTART_GAP = 60                 # at most one reconnect a minute
 
 
 def log(msg):
@@ -133,6 +141,8 @@ def handle_event():
                    artists=", ".join(a for a in os.environ.get("ARTISTS", "").split("\n") if a),
                    album=os.environ.get("ALBUM", ""), cover=covers[0] if covers else "")
     elif ev in ("playing", "started"):
+        if now.get("state") != "playing":
+            now["playing_since"] = time.time()   # for disconnecting when nobody listens
         now["state"] = "playing"
     elif ev in ("paused",):
         now["state"] = "paused"
@@ -148,12 +158,40 @@ def handle_event():
 
 # ---------- audio chain: librespot -> mixer (adds silence) -> ffmpeg -> listeners ----------
 
-def speaker_name():
+def read_settings():
     try:
         with open(SETTINGS_FILE, encoding="utf-8") as f:
-            return (json.load(f).get("spotify_name") or "TV Photos").strip()
+            return json.load(f)
     except (OSError, ValueError):
-        return "TV Photos"
+        return {}
+
+
+def speaker_name():
+    return (read_settings().get("spotify_name") or "TV Photos").strip()
+
+
+def read_now():
+    try:
+        with open(NOW_FILE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def nobody_listens_too_long():
+    """Spotify plays, but no page has listened for the time set in the settings (default 5 min).
+    Then the speaker disconnects, so the music does not surprise anyone when the page opens later."""
+    minutes = read_settings().get("spotify_idle_minutes", 5)
+    if not minutes:
+        return False
+    with clients_lock:
+        if clients:
+            return False
+    now = read_now()
+    if now.get("state") != "playing":
+        return False
+    since = max(state["last_listener"], float(now.get("playing_since") or 0))   # started later: count from then
+    return time.time() - since > minutes * 60
 
 
 def run_librespot():
@@ -165,29 +203,84 @@ def run_librespot():
                "--format", "S16", "--bitrate", "320", "--initial-volume", "80",
                "--cache", SPOT_DIR, "--disable-audio-cache", "--onevent", EVENT_SCRIPT]
         log("starting Spotify speaker \"%s\"" % name)
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=sys.stderr, bufsize=0)
-        state["librespot"] = proc
-        reader = threading.Thread(target=read_pcm, args=(proc,), daemon=True)
-        reader.start()
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
+        state.update(librespot=proc, muted=False, key_errors=0, restart=False)
+        threading.Thread(target=read_pcm, args=(proc,), daemon=True).start()
+        threading.Thread(target=watch_log, args=(proc,), daemon=True).start()
+        ticks = 0
         while proc.poll() is None:
-            time.sleep(5)
-            if speaker_name() != name:
+            time.sleep(1)
+            ticks += 1
+            stop = state["restart"]
+            if ticks % 5 == 0 and speaker_name() != name:
                 log("speaker name changed, restarting librespot")
+                stop = True
+            if ticks % 15 == 0 and not stop and nobody_listens_too_long():
+                log("nobody has listened for a while, disconnecting Spotify")
+                state["idle_stop"] = stop = True
+            if stop:
                 proc.terminate()
                 try:
                     proc.wait(10)
                 except subprocess.TimeoutExpired:
                     proc.kill()
-        log("librespot stopped (code %s), restarting in 5 s" % proc.returncode)
-        time.sleep(5)
+        if state["idle_stop"] or state["restart"]:
+            now = read_now()
+            now.update(state="stopped", event="disconnected", time=time.time())
+            with open(NOW_FILE + ".tmp", "w") as f:
+                json.dump(now, f)
+            os.replace(NOW_FILE + ".tmp", NOW_FILE)
+        wait = 1 if (state["restart"] or state["idle_stop"]) else 5
+        state["idle_stop"] = False
+        log("librespot stopped (code %s), restarting in %d s" % (proc.returncode, wait))
+        time.sleep(wait)
+
+
+def watch_log(proc):
+    """Pass librespot's log on, and react to tracks whose decryption key Spotify did not send:
+    librespot would play them undecrypted, which sounds like loud noise."""
+    for raw in iter(proc.stderr.readline, b""):
+        try:
+            sys.stderr.buffer.write(raw)
+            sys.stderr.flush()
+        except (AttributeError, OSError, ValueError):
+            pass
+        on_log_line(raw.decode("utf-8", "replace"))
+
+
+def on_log_line(line):
+    if "continuing without decryption" in line:
+        state["muted"] = True
+        state["key_errors"] += 1
+        while True:                      # drop what is already waiting
+            try:
+                pcm.get_nowait()
+            except queue.Empty:
+                break
+        if (state["key_errors"] >= KEY_ERRORS_RESTART and not state["restart"]
+                and time.time() - state["restarted_at"] > RESTART_GAP):
+            log("Spotify sends no decryption keys (%d tracks), reconnecting" % state["key_errors"])
+            state["restart"], state["restarted_at"] = True, time.time()
+    elif "ms) loaded" in line:           # a track loaded properly: sound again
+        state["muted"] = False
+        state["key_errors"] = 0
 
 
 def read_pcm(proc):
+    # A pipe read may return any number of bytes. Pass on only whole samples (4 bytes: 2 channels
+    # x 16 bit): a piece cut in the middle of a sample shifts all the following bytes -> loud noise.
+    frame = CHANNELS * SAMPLE_BYTES
+    rest = b""
     while True:
         chunk = proc.stdout.read(TICK_BYTES)
         if not chunk:
             return
-        pcm.put(chunk)   # blocks when full, which holds librespot back to real time
+        data = rest + chunk
+        whole = len(data) // frame * frame
+        data, rest = data[:whole], data[whole:]
+        if not data or state["muted"]:
+            continue     # muted = undecrypted track: noise, throw it away
+        pcm.put(data)    # blocks when full, which holds librespot back to real time
 
 
 def run_mixer(ffmpeg):
@@ -209,6 +302,7 @@ def run_mixer(ffmpeg):
         with clients_lock:
             listening = bool(clients)
         if listening:
+            state["last_listener"] = time.time()
             try:
                 ffmpeg.stdin.write(out)
             except (BrokenPipeError, OSError):

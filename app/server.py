@@ -46,7 +46,7 @@ CACHE_DIR = os.path.join(DATA_DIR, "cache")
 SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
 SESSIONS_FILE = os.path.join(DATA_DIR, "sessions.json")
 SESSION_DAYS = 365
-CACHE_MAX_FILES = 200            # ~100 MB of shrunk photos in Full HD, ~300 MB in 4K
+CACHE_MAX_FILES = 400            # 200 photos + their tiny blur copies: ~100 MB in Full HD, ~300 MB in 4K
 # Photo quality chosen in the settings: target size, and photos up to (long, short, bytes),
 # upright, are sent unchanged. "original" = always the file as it is (not even rotated).
 QUALITY = {
@@ -57,6 +57,7 @@ QUALITY = {
 BLUR_SIZE = (48, 48)             # tiny copy; the TV stretches it into a soft blurred background
 PHOTO_EXT = (".jpg", ".jpeg")
 RESCAN_CHOICES = (15, 60, 360, 1440, 10080)   # minutes: 15 min, 1 h, 6 h, 1 day, 1 week
+SPOTIFY_IDLE_CHOICES = (5, 15, 60, 0)          # disconnect Spotify when nobody listens (minutes, 0 = never)
 DATE_SOURCES = ("folders", "exif")
 CAPTIONS = ("date", "folder", "both", "none")
 NO_MUSIC = {"name": "", "url": "", "none": True}   # fixed "No music" item in the music list
@@ -75,6 +76,7 @@ DEFAULT_SETTINGS = {
     "quality": "fhd",             # fhd / 4k / original
     "blur_bg": True,              # blurred copy of the photo behind photos that do not fill the screen
     "spotify_name": "TV Photos",
+    "spotify_idle_minutes": 5,    # read by spotify.py: nobody listens this long -> disconnect Spotify
     # photo folder per user; "" = not logged in
     "profiles": {"": dict(DEFAULT_PROFILE)},
     # Preset station for new installations (more can be found in the settings):
@@ -199,6 +201,13 @@ def apply_settings(s, new, user, shares):
             m = int(new["rescan_minutes"])
             if m in RESCAN_CHOICES:
                 s["rescan_minutes"] = m
+        except (TypeError, ValueError):
+            pass
+    if "spotify_idle_minutes" in new:
+        try:
+            m = int(new["spotify_idle_minutes"])
+            if m in SPOTIFY_IDLE_CHOICES:
+                s["spotify_idle_minutes"] = m
         except (TypeError, ValueError):
             pass
     if "spotify_name" in new:
@@ -629,6 +638,8 @@ class Handler(BaseHTTPRequestHandler):
                     idx = get_index(p["photo_dir"], p["recursive"])
                     out["photo_count"] = len(idx["photos"])
                     out["folder_count"] = idx.get("folders", 0)
+                    out["scanned_at"] = idx.get("scanned_at", 0)   # for "last / next search for new photos"
+                    out["scanning"] = bool(idx.get("scanning"))
                     out.update(date_info(idx, s.get("date_source", "folders"), parse_md(q.get("md", [""])[0]), p["photo_dir"]))
                 else:
                     out["photo_count"] = 0
@@ -736,6 +747,14 @@ class Handler(BaseHTTPRequestHandler):
                 if (new["photo_dir"], new["recursive"]) != (old["photo_dir"], old["recursive"]):
                     threading.Thread(target=get_index, args=(new["photo_dir"], new["recursive"]),
                                      kwargs={"force": True}, daemon=True).start()
+                return self.send(200, {"ok": True})
+            if path == "/api/rescan":          # "Search for new photos now" in the settings
+                user, shares = self.who()
+                p = profile(load_settings(), user)
+                if not allowed(p["photo_dir"], shares):
+                    return self.send(403, {"error": "folder not allowed"})
+                threading.Thread(target=get_index, args=(p["photo_dir"], p["recursive"]),
+                                 kwargs={"force": True}, daemon=True).start()
                 return self.send(200, {"ok": True})
             return self.send(404, {"error": "not found"})
         except ValueError:

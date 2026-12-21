@@ -41,6 +41,7 @@
     $("interval").value = s.interval;
     $("rescan").value = String(s.rescan_minutes || 60);
     $("spotify").value = s.spotify_name;
+    $("spotifyIdle").value = String(s.spotify_idle_minutes === undefined ? 5 : s.spotify_idle_minutes);
     renderCount();
     renderRadios();
     renderAccount();
@@ -51,7 +52,41 @@
     $("photoCount").textContent = typeof s.photo_count === "number" ?
       t("photoCount", { n: s.photo_count.toLocaleString(s.lang) }) : "";
     $("notAllowed").hidden = !s.folder_not_allowed;
+    renderScan();
   }
+
+  // ---------- last / next search for new photos ----------
+  function when(sec, bare) {      // bare: "21:11" instead of "today at 21:11"
+    var d = new Date(sec * 1000), now = new Date();
+    var hm = d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2);
+    if (d.toDateString() === now.toDateString()) { return bare ? hm : t("today", { t: hm }); }
+    return s.lang === "cs" ? d.getDate() + ". " + (d.getMonth() + 1) + ". " + hm :
+      d.toLocaleDateString("en", { month: "short", day: "numeric" }) + " " + hm;
+  }
+  var scanPoll = null;
+  function renderScan() {
+    var busy = !!s.scanning;
+    $("scanBtn").disabled = busy;
+    if (busy) { $("scanState").textContent = t("scanRunning"); return; }
+    $("scanState").textContent = s.scanned_at ?
+      t("scanState", { when: when(s.scanned_at), next: when(s.scanned_at + (s.rescan_minutes || 60) * 60, true) }) :
+      t("scanNever");
+  }
+  function pollScan() {
+    clearTimeout(scanPoll);
+    getJSON("api/settings").then(function (j) {
+      s.scanning = j.scanning; s.scanned_at = j.scanned_at;
+      s.photo_count = j.photo_count; s.folder_count = j.folder_count;
+      renderCount();
+      if (j.scanning) { scanPoll = setTimeout(pollScan, 3000); }
+    }).catch(function () { scanPoll = setTimeout(pollScan, 5000); });
+  }
+  $("scanBtn").addEventListener("click", function () {
+    s.scanning = true; renderScan();
+    fetch("api/rescan", { method: "POST", credentials: "same-origin" })
+      .then(function () { scanPoll = setTimeout(pollScan, 1500); })
+      .catch(function () { s.scanning = false; renderScan(); });
+  });
 
   // ---------- photo dates ----------
   function num(n) { return (n || 0).toLocaleString(s.lang); }
@@ -192,7 +227,7 @@
     s.photo_dir = browse; $("photoDir").textContent = browse || "/"; changed();
   });
 
-  ["recursive", "capDate", "capFolder", "blurBg", "interval", "rescan", "spotify"].forEach(function (id) {
+  ["recursive", "capDate", "capFolder", "blurBg", "interval", "rescan", "spotify", "spotifyIdle"].forEach(function (id) {
     $(id).addEventListener("change", changed);
   });
 
@@ -258,7 +293,8 @@
       quality: (document.querySelector('input[name="quality"]:checked') || { value: "fhd" }).value,
       interval: +$("interval").value || 10,
       rescan_minutes: +$("rescan").value,
-      spotify_name: $("spotify").value
+      spotify_name: $("spotify").value,
+      spotify_idle_minutes: +$("spotifyIdle").value
     };
     fetch("api/settings", { method: "POST", credentials: "same-origin",
       headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
