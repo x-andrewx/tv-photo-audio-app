@@ -232,6 +232,8 @@
     stopAudio();
     mode = null; upcoming = null;
     $("now").hidden = true;
+    clearTimeout(infoTimer);
+    $("info").hidden = true; $("bar").hidden = true; $("caption").style.visibility = "";
     $("show").hidden = true;
     $("menu").hidden = false;
     layers.forEach(function (l) { l.classList.remove("on"); l.style.backgroundImage = ""; });
@@ -376,8 +378,9 @@
     bar.innerHTML = btns;
     i.hidden = false;
     bar.hidden = false;
+    $("caption").style.visibility = "hidden";   // it would show through the button bar
     clearTimeout(infoTimer);
-    infoTimer = setTimeout(function () { i.hidden = true; bar.hidden = true; }, 10000);
+    infoTimer = setTimeout(function () { i.hidden = true; bar.hidden = true; $("caption").style.visibility = ""; }, 10000);
   }
 
   function infoAction(act) {
@@ -385,7 +388,7 @@
     else if (act === "next") { advance(); }
     else if (act === "radioPrev") { switchRadio(-1); return; }   // switchRadio redraws the panel
     else if (act === "radioNext") { switchRadio(1); return; }
-    else if (act === "menu") { $("info").hidden = true; $("bar").hidden = true; history.back(); return; }
+    else if (act === "menu") { $("info").hidden = true; $("bar").hidden = true; $("caption").style.visibility = ""; history.back(); return; }
     showInfo();
   }
 

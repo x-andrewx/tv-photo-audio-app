@@ -9,6 +9,15 @@ Your photos never leave your home: they are read straight from your disk, read-o
 
 ![Main screen](docs/menu.png)
 
+**During the slideshow:** the photo with its date and folder at the bottom left, and a blurred copy of the
+photo filling the rest of the screen (the photo in the screenshots is invented, drawn for this page).
+
+![Slideshow](docs/slideshow.png)
+
+**After pressing OK:** what is playing, the photo date and path, and a button bar for the TV remote.
+
+![Slideshow with the info panel and buttons](docs/slideshow-controls.png)
+
 ## Features
 
 - **Slideshow from your own photo folders:** random order without repeats, smooth cross-fade, the

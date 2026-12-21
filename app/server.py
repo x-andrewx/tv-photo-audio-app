@@ -77,12 +77,10 @@ DEFAULT_SETTINGS = {
     "spotify_name": "TV Photos",
     # photo folder per user; "" = not logged in
     "profiles": {"": dict(DEFAULT_PROFILE)},
-    # Preset stations (stream addresses checked 2026-12-20):
-    # Expres FM = expresfm.cz, Radiozurnal = CRo, Totalni FM Osijek = from onlineradiobox.com
+    # Preset station for new installations (more can be found in the settings):
+    # Expres FM = expresfm.cz (stream address checked 2026-12-20)
     "radios": [
         {"name": "Expres FM", "url": "http://icecast8.play.cz/expres128mp3"},
-        {"name": "Radiožurnál", "url": "http://icecast8.play.cz/cro1-128.mp3"},
-        {"name": "Totalni FM", "url": "http://c5.hostingcentar.com:8061/stream"},
         dict(NO_MUSIC),
     ],
 }
