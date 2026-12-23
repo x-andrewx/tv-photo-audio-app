@@ -18,6 +18,12 @@
       <label><input type="radio" name="lang" value="cs"> Čeština</label>
       <label><input type="radio" name="lang" value="en"> English</label>
     </div>
+    <div class="muted" style="margin-top:12px" data-i18n="themeLabel"></div>
+    <div class="row themes">
+      <label><input type="radio" name="theme" value="blue"> <span class="swatch sw-blue"></span> <span data-i18n="themeBlue"></span></label>
+      <label><input type="radio" name="theme" value="amber"> <span class="swatch sw-amber"></span> <span data-i18n="themeAmber"></span></label>
+      <label><input type="radio" name="theme" value="bw"> <span class="swatch sw-bw"></span> <span data-i18n="themeBw"></span></label>
+    </div>
   </div>
   <h2 data-i18n="secShowInfo"></h2>
   <div class="card">
@@ -128,6 +134,8 @@
 
 <div id="saveBar">
   <button class="big" id="saveBtn" data-i18n="save"></button>
+  <button class="big" id="saveCloseBtn" data-i18n="saveClose"></button>
+  <button class="big ghost" id="backBtn" data-i18n="backBtn"></button>
   <span id="saveMsg" class="muted"></span>
 </div>
 <script src="i18n.js"></script>

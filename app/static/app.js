@@ -581,6 +581,7 @@
     return api("api/settings?md=" + todayMd()).then(function (s) {
       settings = s;
       setLang(s.lang);
+      applyTheme(s.theme || "blue");
       buildMenu();
     }).catch(function () { $("photoInfo").textContent = t("serverDown"); });
   }

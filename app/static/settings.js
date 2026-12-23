@@ -34,6 +34,10 @@
     Array.prototype.forEach.call(document.querySelectorAll('input[name="quality"]'), function (r) {
       r.checked = r.value === (s.quality || "fhd");
     });
+    applyTheme(s.theme || "blue");
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="theme"]'), function (r) {
+      r.checked = r.value === (s.theme || "blue");
+    });
     Array.prototype.forEach.call(document.querySelectorAll('input[name="dsrc"]'), function (r) {
       r.checked = r.value === (s.date_source || "folders");
     });
@@ -116,6 +120,11 @@
 
   Array.prototype.forEach.call(document.querySelectorAll('input[name="quality"]'), function (r) {
     r.addEventListener("change", changed);
+  });
+
+  // ---------- colour profile (shown at once, saved with Save) ----------
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="theme"]'), function (r) {
+    r.addEventListener("change", function () { s.theme = r.value; applyTheme(s.theme); changed(); });
   });
 
   // ---------- language ----------
@@ -281,9 +290,10 @@
   });
 
   // ---------- save ----------
-  $("saveBtn").addEventListener("click", function () {
+  function save(close) {
     stopPreview();
     var body = {
+      theme: s.theme || "blue",
       lang: s.lang, photo_dir: s.photo_dir, radios: s.radios,
       recursive: $("recursive").checked,
       caption: $("capDate").checked ? ($("capFolder").checked ? "both" : "date") :
@@ -302,11 +312,15 @@
         if (r.status === 403) { $("notAllowed").hidden = false; throw new Error(t("folderNotAllowed")); }
         if (!r.ok) { throw new Error(r.status); }
         dirty = false;
+        if (close) { location.href = "./"; return; }
         msg(t("savedCounting"), "ok");
         setTimeout(reloadCount, 1500);
       })
       .catch(function (e) { msg(t("saveFailed", { e: e.message }), "err"); });
-  });
+  }
+  $("saveBtn").addEventListener("click", function () { save(false); });
+  $("saveCloseBtn").addEventListener("click", function () { save(true); });
+  $("backBtn").addEventListener("click", function () { location.href = "./"; });   // unsaved changes: the browser asks
 
   function reloadCount() {
     getJSON("api/settings").then(function (j) {

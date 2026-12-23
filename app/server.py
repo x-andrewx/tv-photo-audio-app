@@ -57,7 +57,8 @@ QUALITY = {
 BLUR_SIZE = (48, 48)             # tiny copy; the TV stretches it into a soft blurred background
 PHOTO_EXT = (".jpg", ".jpeg")
 RESCAN_CHOICES = (15, 60, 360, 1440, 10080)   # minutes: 15 min, 1 h, 6 h, 1 day, 1 week
-SPOTIFY_IDLE_CHOICES = (5, 15, 60, 0)          # disconnect Spotify when nobody listens (minutes, 0 = never)
+SPOTIFY_IDLE_CHOICES = (5, 15, 60, 0)
+THEMES = ("blue", "amber", "bw")                # colour profile: blue night / amber / black & white          # disconnect Spotify when nobody listens (minutes, 0 = never)
 DATE_SOURCES = ("folders", "exif")
 CAPTIONS = ("date", "folder", "both", "none")
 NO_MUSIC = {"name": "", "url": "", "none": True}   # fixed "No music" item in the music list
@@ -74,6 +75,7 @@ DEFAULT_SETTINGS = {
     "caption": "date",            # under the photo: date / folder / both / none
     "date_source": "folders",     # photo dates from folder names, or from the photos (EXIF)
     "quality": "fhd",             # fhd / 4k / original
+    "theme": "blue",              # colour profile of the menu and settings: blue / amber / bw
     "blur_bg": True,              # blurred copy of the photo behind photos that do not fill the screen
     "spotify_name": "TV Photos",
     "spotify_idle_minutes": 5,    # read by spotify.py: nobody listens this long -> disconnect Spotify
@@ -187,6 +189,8 @@ def apply_settings(s, new, user, shares):
         s["caption"] = new["caption"]
     if new.get("quality") in QUALITY:
         s["quality"] = new["quality"]
+    if new.get("theme") in THEMES:
+        s["theme"] = new["theme"]
     if "blur_bg" in new:
         s["blur_bg"] = bool(new["blur_bg"])
     if new.get("date_source") in DATE_SOURCES:
@@ -396,6 +400,8 @@ def get_index(photo_dir, recursive, force=False):
             for k in sorted(indexes, key=lambda k: indexes[k]["scanned_at"])[:-6]:
                 indexes.pop(k, None)
     print("indexed %d photos in %s (recursive=%s)" % (len(photos), photo_dir, recursive), flush=True)
+    if photos:   # 0 photos = maybe the disk is not mounted: keep the dates
+        exif.forget_missing(photos, photo_dir, recursive)
     if s.get("date_source") == "exif":
         exif.read_missing(photos, PHOTO_ROOT)
     return idx

@@ -42,7 +42,7 @@ photo filling the rest of the screen (the photo in the screenshots is invented, 
 - **Remote-control friendly:** works with the arrow keys and OK of a TV remote. On TVs whose browser
   uses a pointer, OK opens an info panel with a wide button bar.
 - **Pauses** when the TV switches to another app, and continues when you come back.
-- **Czech and English** user interface.
+- **Czech and English** user interface, three **colour profiles**: Blue night, Amber, Black & white.
 - **No account needed** in the app; optionally log in with your QNAP NAS account to see more folders.
 - **No build step:** the official `python:3.12-slim` image plus the app folder. Python standard library
   only; Pillow (photo shrinking) and the Spotify tools are installed automatically at start.

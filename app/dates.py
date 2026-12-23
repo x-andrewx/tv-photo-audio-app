@@ -308,6 +308,23 @@ class ExifStore:
         with self.lock:
             return sum(1 for p in photos if p in self.dates)
 
+    def forget_missing(self, photos, photo_dir, recursive):
+        """Drop photos of this folder that are gone (deleted, moved, renamed) since they were read."""
+        keep = set(photos)
+        base = photo_dir.strip("/")
+        prefix = base + "/" if base else ""
+        with self.lock:
+            gone = [p for p in self.dates if p.startswith(prefix) and p not in keep
+                    and (recursive or p.rpartition("/")[0] == base)]
+            for p in gone:
+                del self.dates[p]
+            if gone:
+                self.version += 1
+        if gone:
+            self.save()
+            print("photo dates: forgot %d photos that are gone" % len(gone), flush=True)
+        return len(gone)
+
     def read_missing(self, photos, root):
         """Read the dates of photos not seen yet, in the background."""
         with self.lock:

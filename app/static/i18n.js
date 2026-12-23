@@ -52,7 +52,10 @@
 
       settingsTitle: "Nastavení",
       back: "← zpět na hlavní obrazovku",
-      secLanguage: "Jazyk",
+      secLanguage: "Jazyk a vzhled",
+      themeLabel: "Barevný profil (menu a Nastavení; fotky se nemění):",
+      themeBlue: "Modrá noc", themeAmber: "Jantar", themeBw: "Černobílý",
+      saveClose: "Uložit a zavřít", backBtn: "Zpět",
       secPhotos: "Fotky",
       chosenFolder: "Vybraná složka:",
       photoCount: "Nalezeno fotek: {n}",
@@ -170,7 +173,10 @@
 
       settingsTitle: "Settings",
       back: "← back to the main screen",
-      secLanguage: "Language",
+      secLanguage: "Language and look",
+      themeLabel: "Colour profile (menu and Settings; photos do not change):",
+      themeBlue: "Blue night", themeAmber: "Amber", themeBw: "Black & white",
+      saveClose: "Save and close", backBtn: "Back",
       secPhotos: "Photos",
       chosenFolder: "Selected folder:",
       photoCount: "Photos found: {n}",
@@ -262,4 +268,15 @@
   };
 
   window.getLang = function () { return lang; };
+
+  // colour profile: blue (default) / amber / bw; remembered by the browser so the page does not flash
+  window.applyTheme = function (name) {
+    var b = document.body;
+    if (!b) { return; }
+    b.classList.remove("theme-amber");
+    b.classList.remove("theme-bw");
+    if (name === "amber" || name === "bw") { b.classList.add("theme-" + name); }
+    try { localStorage.setItem("theme", name || "blue"); } catch (e) { /* private mode */ }
+  };
+  try { window.applyTheme(localStorage.getItem("theme")); } catch (e) { /* no storage */ }
 })();
